@@ -1,5 +1,5 @@
 Unreleased
-    - Preserve integer persistence-image pixel counts and pad constructor ranges consistently with parameter updates. Reassigning an unchanged grid parameter keeps the grid unchanged.
+    - Preserve integer persistence-image pixel counts and pad constructor ranges consistently with parameter updates. Correct division roundoff against the actual covered width. Reassigning an unchanged grid parameter keeps the grid unchanged.
 
 0.4.2
     - Keep duplicate diagram bars in the exact landscape sweep so later, nonduplicate features are not copied into deeper layers.
