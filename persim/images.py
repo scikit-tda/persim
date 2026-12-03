@@ -18,10 +18,13 @@ __all__ = ["PersImage", "PersistenceImager"]
 
 
 def _pixel_count(bounds, pixel_size):
-    """Count covering pixels without quotient-rounding an exact multiple up."""
+    """Count covering pixels without rounding an exact multiple up."""
     span = bounds[1] - bounds[0]
     count = int(np.ceil(span / pixel_size))
-    if count > 0 and (count - 1) * pixel_size >= span:
+    # Roundoff in the subtraction or the division can add a pixel to a span that
+    # is a multiple of the pixel size, such as (0.9, 2.1) with pixel size 0.3.
+    tol = 1e-9 * max(abs(bounds[0]), abs(bounds[1]), pixel_size)
+    if count > 0 and (count - 1) * pixel_size >= span - tol:
         return count - 1
     return count
 

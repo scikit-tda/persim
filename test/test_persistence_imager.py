@@ -9,19 +9,31 @@ from persim import PersistenceImager, images_kernels, images_weights
 
 
 @pytest.mark.parametrize(
-    "width,pixel_size,count",
-    [(0.3, 0.1, 3), (4.3, 0.1, 43), (0.95, 0.2, 5), (1.3, 0.3, 5), (0.9, 0.3, 3)],
+    "bounds,pixel_size,count",
+    [
+        ((0, 0.3), 0.1, 3),
+        ((0, 4.3), 0.1, 43),
+        ((0, 0.95), 0.2, 5),
+        ((0, 1.3), 0.3, 5),
+        ((0, 0.9), 0.3, 3),
+        ((0.9, 2.1), 0.3, 4),
+        ((-1.6, -1.5), 0.1, 1),
+        ((0.25, 1.15), 0.3, 3),
+        ((1.0, 5.3), 0.1, 43),
+        ((-0.95, 0.0), 0.2, 5),
+        ((-2.1, -0.9), 0.3, 4),
+    ],
 )
 @pytest.mark.parametrize("operation", ["constructor", "pixel_size", "birth_range", "pers_range"])
-def test_pixel_grid_dimensions(width, pixel_size, count, operation):
+def test_pixel_grid_dimensions(bounds, pixel_size, count, operation):
     if operation == "constructor":
         imager = PersistenceImager(
-            birth_range=(0, width), pers_range=(0, width), pixel_size=pixel_size
+            birth_range=bounds, pers_range=bounds, pixel_size=pixel_size
         )
         expected = (count, count)
     elif operation == "pixel_size":
         imager = PersistenceImager(
-            birth_range=(0, width), pers_range=(0, width), pixel_size=width
+            birth_range=bounds, pers_range=bounds, pixel_size=bounds[1] - bounds[0]
         )
         imager.pixel_size = pixel_size
         expected = (count, count)
@@ -31,7 +43,7 @@ def test_pixel_grid_dimensions(width, pixel_size, count, operation):
             pers_range=(0, pixel_size),
             pixel_size=pixel_size,
         )
-        setattr(imager, operation, (0, width))
+        setattr(imager, operation, bounds)
         expected = (count, 1) if operation == "birth_range" else (1, count)
 
     assert imager.resolution == expected
