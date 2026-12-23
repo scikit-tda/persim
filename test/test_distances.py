@@ -257,6 +257,15 @@ class TestSliced:
         dist = sliced_wasserstein(dgm, dgm)
         assert dist == 0
 
+    @pytest.mark.parametrize("shift", [-0.8, -3, 5])
+    def test_shift_invariant(self, shift):
+        # Shifting both diagrams along the diagonal does not change the distance
+        dgm1 = np.array([[0.5, 1], [0.6, 1.1]])
+        dgm2 = np.array([[0.6, 1.2]])
+        expected = sliced_wasserstein(dgm1, dgm2)
+        d = sliced_wasserstein(dgm1 + shift, dgm2 + shift)
+        assert d == pytest.approx(expected, rel=1e-5)
+
 
 class TestHeat:
     def test_compare(self):
