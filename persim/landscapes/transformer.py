@@ -93,8 +93,9 @@ class PersistenceLandscaper(BaseEstimator, TransformerMixin):
         y : Ignored
             Ignored; included for sklearn compatibility.
         """
-        # TODO: remove infinities
-        _dgm = X[self.hom_deg]
+        _dgm = np.asarray(X[self.hom_deg])
+        # infinite bars are dropped by PersLandscapeApprox, so skip them here too
+        _dgm = _dgm[~np.any(_dgm == np.inf, axis=1)]
         if self.start is None:
             self.start = min(_dgm, key=itemgetter(0))[0]
         if self.stop is None:

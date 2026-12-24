@@ -623,3 +623,14 @@ class TestTransformer:
                 ]
             ),
         )
+
+    def test_infinite_bars(self):
+        # H0 diagrams from ripser end with an infinite bar
+        dgms = [np.array([[0, 2], [0, 4], [0, np.inf]])]
+        finite = [dgms[0][:2]]
+        pl = PersistenceLandscaper(hom_deg=0, num_steps=5)
+        pl.fit(dgms)
+        assert pl.start == 0
+        assert pl.stop == 4
+        expected = PersistenceLandscaper(hom_deg=0, num_steps=5).fit_transform(finite)
+        np.testing.assert_array_equal(pl.transform(dgms), expected)
