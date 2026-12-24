@@ -376,6 +376,19 @@ class TestKernelFunctions:
             kernel(np.array([1]), np.array([1]), **kernel_params), 0.375
         )
 
+    @pytest.mark.parametrize("sigma_xy", [0.5, 0.9, 0.93, 0.99, -0.5, -0.93, -0.99])
+    def test_bvn_cdf_matches_scipy(self, sigma_xy):
+        # correlations of 0.925 and above use a different branch of the algorithm
+        from scipy.stats import multivariate_normal
+
+        rng = np.random.default_rng(0)
+        x, y = rng.uniform(-3, 3, size=(2, 50))
+        cov = [[1.0, sigma_xy], [sigma_xy, 1.0]]
+        expected = [multivariate_normal.cdf([a, b], cov=cov) for a, b in zip(x, y)]
+
+        cdf = images_kernels.bvn_cdf(x, y, sigma_xy=sigma_xy)
+        np.testing.assert_allclose(cdf, expected, atol=1e-6)
+
     def test_norm_cdf(self):
         np.testing.assert_equal(images_kernels.norm_cdf(0), 0.5)
         np.testing.assert_almost_equal(
