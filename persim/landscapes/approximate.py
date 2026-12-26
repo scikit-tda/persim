@@ -5,7 +5,7 @@ Persistence Landscape Approximate class
 import numpy as np
 from operator import itemgetter
 from .base import PersLandscape
-from .auxiliary import union_vals, ndsnap_regular, _p_norm
+from .auxiliary import union_vals, _p_norm
 
 __all__ = ["PersLandscapeApprox"]
 
@@ -179,45 +179,18 @@ class PersLandscapeApprox(PersLandscape):
             verboseprint("values was stored, exiting")
             return
         verboseprint("values was empty, computing values")
-        # make grid
-        grid_values, step = np.linspace(
-            self.start, self.stop, self.num_steps, retstep=True
-        )
-        # grid_values = list(grid_values)
-        # grid = np.array([[x,y] for x in grid_values for y in grid_values])
-        bd_pairs = self.dgms
-
-        # snap birth-death pairs to grid
-        bd_pairs_grid = ndsnap_regular(bd_pairs, *(grid_values, grid_values))
-
-        # make grid dictionary
-        index = list(range(self.num_steps))
-        dict_grid = dict(zip(grid_values, index))
-
         # initialze W to a list of 2m + 1 empty lists
         W = [[] for _ in range(self.num_steps)]
 
-        # for each birth death pair
-        for ind_in_bd_pairs, bd in enumerate(bd_pairs_grid):
-            [b, d] = bd
-            ind_in_Wb = dict_grid[b]  # index in W
-            ind_in_Wd = dict_grid[d]  # index in W
-            mid_pt = (
-                ind_in_Wb + (ind_in_Wd - ind_in_Wb) // 2
-            )  # index half way between, rounded down
-
-            # step through by x value
-            j = 0
-            # j in (b, b+d/2]
-            for _ in range(ind_in_Wb, mid_pt):
-                j += 1
-                # j*step: adding points from a line with slope 1
-                W[ind_in_Wb + j].append(j * step)
-            j = 0
-            # j in (b+d/2, d)
-            for _ in range(mid_pt + 1, ind_in_Wd):
-                j += 1
-                W[ind_in_Wd - j].append(j * step)
+        if self.num_steps > 1 and self.start < self.stop:
+            step = (self.stop - self.start) / (self.num_steps - 1)
+            # snap birth-death pairs to the grid, continued beyond start and stop:
+            # bars that cross an end of the grid must keep their birth and death
+            bd_pairs_grid = np.ceil((self.dgms[:, :2] - self.start) / step - 0.5)
+            for b, d in bd_pairs_grid:
+                for i in range(int(max(b + 1, 0)), int(min(d, self.num_steps))):
+                    # tent with slope 1 up to the middle of the bar and -1 after it
+                    W[i].append(min(i - b, d - i) * step)
         # sort each list in W
         for i in range(len(W)):
             W[i] = sorted(W[i], reverse=True)

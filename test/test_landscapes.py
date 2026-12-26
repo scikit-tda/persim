@@ -354,6 +354,18 @@ class TestPersLandscapeApprox:
             ),
         )
 
+    @pytest.mark.parametrize(
+        "bar, values",
+        [
+            ([0, 10], [0, 1, 2, 3, 4, 5]),
+            ([-2, 2], [2, 1, 0, 0, 0, 0]),
+            ([-4, 9], [4, 5, 6, 6, 5, 4]),
+        ],
+    )
+    def test_approx_bar_crosses_grid_end(self, bar, values):
+        P = PersLandscapeApprox(start=0, stop=5, num_steps=6, dgms=[np.array([bar])])
+        np.testing.assert_allclose(P.values, [values])
+
     def test_approx_values_to_pairs(self):
         diagrams1 = [np.array([[2, 6], [4, 10]])]
         P1 = PersLandscapeApprox(
@@ -622,4 +634,11 @@ class TestTransformer:
                     0.0,
                 ]
             ),
+        )
+
+    def test_transform_diagram_longer_than_fitted(self):
+        transformer = PersistenceLandscaper(num_steps=3)
+        transformer.fit([np.array([[0, 2]])])
+        np.testing.assert_allclose(
+            transformer.transform([np.array([[0, 4]])]), [[0, 1, 2]]
         )
