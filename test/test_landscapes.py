@@ -43,6 +43,29 @@ def test_norm_of_landscape_difference():
     assert (first - second).p_norm(2) == pytest.approx(np.sqrt(3))
 
 
+@pytest.mark.parametrize("p", [1, 1.5, 2, 3, 4])
+@pytest.mark.parametrize("approximate", [False, True])
+def test_norm_of_segment_that_is_horizontal_up_to_rounding(p, approximate):
+    heights = [0.0, 0.3, 0.1 + 0.2, 0.0]
+    assert heights[1] != heights[2]
+    if approximate:
+        landscape = PersLandscapeApprox(
+            start=0, stop=3, num_steps=4, values=np.array([heights])
+        )
+    else:
+        landscape = PersLandscapeExact(critical_pairs=[list(zip(range(4), heights))])
+    # Two slopes that integrate to 0.3**p / (p + 1) each and the horizontal segment.
+    expected = (0.3**p * (1 + 2 / (p + 1))) ** (1 / p)
+    assert landscape.p_norm(p) == pytest.approx(expected)
+
+
+def test_norm_of_landscape_sum():
+    first = PersLandscapeExact(dgms=[np.array([[0.2, 1.0]])])
+    second = PersLandscapeExact(dgms=[np.array([[0.6, 1.4]])])
+    # The sum has a horizontal segment. Both tents have the area 0.4**2.
+    assert (first + second).p_norm(1) == pytest.approx(0.32)
+
+
 @pytest.mark.parametrize("copies", [2, 3, 4])
 @pytest.mark.parametrize("other", [(3, 5), (2, 4), (1, 4), (0, 3), (0.5, 1.5), (-1, 2)])
 def test_duplicate_bars_against_sorted_tents(copies, other):
