@@ -131,17 +131,6 @@ def sum_slopes(a: list, b: list) -> list:
     return result
 
 
-def ndsnap_regular(points, *grid_axes):
-    """Snap points to the 2d grid determined by grid_axes"""
-    # https://stackoverflow.com/q/8457645/717525
-    snapped = []
-    for i, ax in enumerate(grid_axes):
-        diff = ax[:, np.newaxis] - points[:, i]
-        best = np.argmin(np.abs(diff), axis=0)
-        snapped.append(ax[best])
-    return np.array(snapped).T
-
-
 def _p_norm(p: float, critical_pairs: list = []):
     """
     Compute `p` norm of interpolated piecewise linear function defined from list of
