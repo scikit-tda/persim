@@ -253,14 +253,8 @@ class PersLandscapeExact(PersLandscape):
             )
             return self.critical_pairs
 
-        A = self.dgms
-        # change A into a list
-        A = list(A)
-        # change inner nparrays into lists
-        for i in range(len(A)):
-            A[i] = list(A[i])
-        if A[-1][1] == np.inf:
-            A.pop(-1)
+        # change the diagram into a list of lists without its infinite bars
+        A = [list(bar) for bar in self.dgms if bar[1] != np.inf]
 
         landscape_idx = 0
         L = []

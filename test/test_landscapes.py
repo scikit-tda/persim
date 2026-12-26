@@ -158,6 +158,21 @@ class TestPersLandscapeExact:
         with pytest.raises(ValueError):
             P / 0
 
+    @pytest.mark.parametrize(
+        "diagram",
+        [
+            [[0, np.inf], [0, 2], [1, 4]],
+            [[0, 2], [0, np.inf], [1, 4]],
+            [[0, 2], [1, 4], [0, np.inf], [3, np.inf]],
+        ],
+    )
+    def test_exact_infinite_bars(self, diagram):
+        P = PersLandscapeExact(dgms=[np.array(diagram)])
+        assert P.critical_pairs == [
+            [[0, 0], [1, 1], [1.5, 0.5], [2.5, 1.5], [4, 0]],
+            [[1, 0], [1.5, 0.5], [2, 0]],
+        ]
+
     def test_exact_get_item(self):
         P = PersLandscapeExact(dgms=[np.array([[1, 5], [1, 5], [3, 6]])])
         np.testing.assert_array_equal(P[1], [[1, 0], [3, 2], [5, 0]])
