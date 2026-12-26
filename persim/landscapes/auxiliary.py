@@ -150,9 +150,10 @@ def _p_norm(p: float, critical_pairs: list = []):
     result = 0.0
     for crit_pair in critical_pairs:
         for [[x0, y0], [x1, y1]] in zip(crit_pair, crit_pair[1:]):
-            if y0 == y1:
-                # horizontal line segment
-                result += (np.abs(y0) ** p) * (x1 - x0)
+            if np.abs(y1 - y0) <= 1e-6 * np.abs(y0):
+                # horizontal line segment, possibly only up to rounding errors,
+                # which the quotient below would divide by each other
+                result += (np.abs((y0 + y1) / 2) ** p) * (x1 - x0)
                 continue
             # slope is well-defined
             slope = (y1 - y0) / (x1 - x0)
