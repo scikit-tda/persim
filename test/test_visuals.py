@@ -201,6 +201,17 @@ class TestPlotting:
 
         # Right now just make sure nothing breaks
 
+    def test_single_value(self):
+        # A connected space has only one finite value in H0
+        f, ax = plt.subplots()
+        plot_diagrams(np.array([[0, np.inf]]), show=False)
+
+        assert ax.get_xlim() == (-0.5, 1)
+        assert ax.get_ylim() == (-0.5, 1)
+
+        # The infinite death is drawn on the infinity line, away from the birth
+        assert ax.collections[0].get_offsets()[0, 1] > 0.5
+
 
 class TestMatching:
     def test_bottleneck_matching(self):
