@@ -180,6 +180,15 @@ class TestPersLandscapeExact:
         assert negP.p_norm(p=5) == pytest.approx((2 + (1.0 / 3.0)) ** (1.0 / 5.0))
         assert negP.p_norm(p=113) == pytest.approx((2 + (1.0 / 57.0)) ** (1.0 / 113.0))
 
+    def test_landscape_by_depth_computes_the_landscape(self):
+        dgms = [np.array([[0, 3], [1, 4]])]
+        computed = PersLandscapeExact(dgms=dgms)
+        for depth in range(computed.max_depth):
+            pl = PersLandscapeExact(dgms=dgms, compute=False)
+            assert (
+                pl.compute_landscape_by_depth(depth) == computed.critical_pairs[depth]
+            )
+
 
 class TestPersLandscapeApprox:
     def test_approx_empty(self):
